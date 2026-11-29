@@ -6,6 +6,10 @@ costs — before you send anything.
 [![ci](https://github.com/mohsinaliwork686-rgb/contextlab/actions/workflows/ci.yml/badge.svg)](https://github.com/mohsinaliwork686-rgb/contextlab/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+**Result:** 41% of the sample support-bot request's input is its two tool definitions, because
+JSON comes out at roughly 1.9 characters per token in contextlab's estimates, against about 3.3 for
+ordinary prose. [How it was measured](#what-the-sample-request-shows)
+
 **Try it:** https://mohsinaliwork686-rgb.github.io/contextlab/
 
 ![contextlab with the sample request](docs/images/overview.png)
@@ -52,6 +56,21 @@ That is not a quirk of the sample. JSON is dense with punctuation, and punctuati
 badly: in contextlab's estimates it comes out at roughly 1.9 characters per token, against about
 3.3 for ordinary prose. So a tool schema costs close to twice as much as text of the same length
 — and it is charged on every single request. It is the layer people forget to count.
+
+## What broke
+
+- **A layer that existed read as 0.0%.** 92 tokens out of 195,000 rounds to "0.0%", which says the
+  layer is empty when it isn't. The table now shows "<0.1%" for any non-empty layer below that.
+- **The table and the bar disagreed.** The table first gave each layer's share of the input plus
+  the output reserve, while the bar gave its share of the input. The table is the accessible version
+  of the bar, so they now report the same numbers.
+- **One bar against the window said nothing.** On a million-token window a realistic request is
+  about half a percent, so the draft's single stacked bar read as empty. It became two: a meter
+  scaled to the window, and a bar of the layers scaled to the input. Found by rendering the page and
+  looking at it, not by the build.
+- **Test imports would break on Windows.** The test config built the `@/` alias from
+  `URL.pathname`, which on Windows comes out as `/C:/...`, not a path, so every `@/` import would
+  fail there and nowhere else. It now uses `fileURLToPath`, and CI runs on Windows, macOS and Linux.
 
 ## How trimming works
 
